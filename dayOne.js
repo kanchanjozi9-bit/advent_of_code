@@ -100,9 +100,13 @@ const input = `113348
 74146`;
 
 const modules = input.split("\n").map((v) => Number(v));
-const fuelRequire = (mass) => Math.floor(mass / 3) - 2;
+const fuelRequire = (mass) => {
+    const fuelNeeded = Math.floor(mass / 3) - 2;
+    if (fuelNeeded > 0) return fuelRequire(fuelNeeded);
+    return fuelNeeded;
+};
 
 const addRequire = (modules) =>
     modules.reduce((a, mass) => a + fuelRequire(mass), 0);
 
-console.log(addRequire(modules));
+console.log(fuelRequire(100756));
