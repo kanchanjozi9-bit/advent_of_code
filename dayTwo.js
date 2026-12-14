@@ -18,9 +18,10 @@ function add(program, instruction) {
     return instruction;
 }
 
-const computer = (program) => {
+const computer = ([...program]) => {
     let instruction = 0;
     let halt = false;
+
     while (!halt) {
         switch (program[instruction]) {
             case 1:
@@ -47,7 +48,13 @@ const input = [
     107, 1, 107, 9, 111, 2, 6, 111, 115, 1, 5, 115, 119, 1, 119, 2, 123, 1, 6,
     123, 0, 99, 2, 14, 0, 0,
 ];
-input[1] = 12;
-input[2] = 2;
-const output = computer(input);
-console.dir(output, { maxArrayLength: null, depth: null });
+
+for (let i = 0; i < 100; i++) {
+    for (let j = 0; j < 100; j++) {
+        input[1] = i;
+        input[2] = j;
+        const output = computer(input);
+        if (output[0] === 19690720) console.log(i, j);
+    }
+}
+//console.dir(output, { maxArrayLength: null, depth: null });
