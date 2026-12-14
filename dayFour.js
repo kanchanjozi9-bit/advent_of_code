@@ -1,6 +1,16 @@
+const countFrequency = (value) => {
+    const frequency = {};
+    for (const v of value) {
+        if (v in frequency) frequency[v] += 1;
+        else frequency[v] = 1;
+    }
+    return frequency;
+};
+
 const isAdjSame = (value) => {
-    for (let i = 1; i < value.length; i++) {
-        if (value[i] === value[i - 1]) return true;
+    const frequency = countFrequency(value);
+    for (const key in frequency) {
+        if (frequency[key] === 2) return true;
     }
     return false;
 };
@@ -22,5 +32,5 @@ const secureContainer = (start, end) => {
 
 console.log(secureContainer(235741, 706948));
 
-//console.log(isAdjSame("122345"));
+//console.log(isAdjSame("111"));
 //console.log(isDecreasing("122345"));
