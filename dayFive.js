@@ -1,60 +1,93 @@
-const elementAt = (program, instruction) => {
-    return program[program[instruction]];
+const elementAt = (program, IP) => {
+    return program[program[IP]];
 };
 
-const getValue = (program, instruction, mode) => {
-    return mode === 1 ? program[instruction] : elementAt(program, instruction);
+const getValue = (program, IP, mode) => {
+    return mode === 1 ? program[IP] : elementAt(program, IP);
 };
 
-const multiply = (program, instruction, mode1, mode2) => {
-    program[program[instruction + 3]] =
-        getValue(program, instruction + 1, mode1) *
-        getValue(program, instruction + 2, mode2);
-    instruction += 4;
-    return instruction;
+const multiply = (machine) => {
+    machine.program[machine.program[machine.IP + 3]] =
+        getValue(machine.program, machine.IP + 1, machine.mode1) *
+        getValue(machine.program, machine.IP + 2, machine.mode2);
+    machine.IP += 4;
+    return machine;
 };
 
-const add = (program, instruction, mode1, mode2) => {
-    program[program[instruction + 3]] =
-        getValue(program, instruction + 1, mode1) +
-        getValue(program, instruction + 2, mode2);
-    instruction += 4;
-    return instruction;
+const add = (machine) => {
+    machine.program[machine.program[machine.IP + 3]] =
+        getValue(machine.program, machine.IP + 1, machine.mode1) +
+        getValue(machine.program, machine.IP + 2, machine.mode2);
+    machine.IP += 4;
+    return machine;
 };
 
-const jump_if_true = (program, instruction, mode1, mode2) => {
-    const value1 = getValue(program, instruction + 1, mode1);
-    const value2 = getValue(program, instruction + 2, mode2);
+const jump_if_true = (machine) => {
+    const value1 = getValue(machine.program, machine.IP + 1, machine.mode1);
+    const value2 = getValue(machine.program, machine.IP + 2, machine.mode2);
 
-    if (value1 !== 0) return value2;
-    return instruction + 3;
-};
-const jump_if_False = (program, instruction, mode1, mode2) => {
-    const value1 = getValue(program, instruction + 1, mode1);
-    const value2 = getValue(program, instruction + 2, mode2);
-
-    if (value1 === 0) return value2;
-    return instruction + 3;
+    if (value1 !== 0) {
+        machine.IP = value2;
+        return machine;
+    }
+    machine.IP += 3;
+    return machine;
 };
 
-const less_than = (program, instruction, mode1, mode2) => {
-    const value1 = getValue(program, instruction + 1, mode1);
-    const value2 = getValue(program, instruction + 2, mode2);
+const jump_if_False = (machine) => {
+    const value1 = getValue(machine.program, machine.IP + 1, machine.mode1);
+    const value2 = getValue(machine.program, machine.IP + 2, machine.mode2);
 
-    program[program[instruction + 3]] = value1 < value2 ? 1 : 0;
-    return instruction + 4;
+    if (value1 === 0) {
+        machine.IP = value2;
+        return machine;
+    }
+    machine.IP += 3;
+    return machine;
 };
 
-const equal = (program, instruction, mode1, mode2) => {
-    const value1 = getValue(program, instruction + 1, mode1);
-    const value2 = getValue(program, instruction + 2, mode2);
+const less_than = (machine) => {
+    const value1 = getValue(machine.program, machine.IP + 1, machine.mode1);
+    const value2 = getValue(machine.program, machine.IP + 2, machine.mode2);
 
-    program[program[instruction + 3]] = value1 === value2 ? 1 : 0;
-    return instruction + 4;
+    machine.program[machine.program[machine.IP + 3]] = value1 < value2 ? 1 : 0;
+    machine.IP += 4;
+    return machine;
 };
+
+const equal = (machine) => {
+    const value1 = getValue(machine.program, machine.IP + 1, machine.mode1);
+    const value2 = getValue(machine.program, machine.IP + 2, machine.mode2);
+
+    machine.program[machine.program[machine.IP + 3]] =
+        value1 === value2 ? 1 : 0;
+    machine.IP += 4;
+    return machine;
+};
+
+function haltComputer(machine) {
+    machine.halt = true;
+    return machine;
+}
+
+function display(machine) {
+    console.log(getValue(machine.program, machine.IP + 1, machine.mode1));
+    machine.IP += 2;
+    return machine;
+}
+
+function store(machine) {
+    machine.program[machine.program[machine.IP + 1]] = 5;
+    machine.IP += 2;
+    return machine;
+}
+
 const computer = ([...program]) => {
-    let instruction = 0;
-    let halt = false;
+    let machine = {
+        IP: 0,
+        halt: false,
+        program,
+    };
 
     const instructions = {
         1: add,
@@ -68,61 +101,31 @@ const computer = ([...program]) => {
         99: haltComputer,
     };
 
-    while (!halt) {
-        const opcode = Number(
-            String(program[instruction]).split("").slice(-2).join(""),
+    while (!machine.halt) {
+        machine.opcode = Number(
+            String(machine.program[machine.IP]).split("").slice(-2).join(""),
         );
-        const mode1 = Number(
-            String(program[instruction]).split("").slice(-3, -2).join(""),
+        machine.mode1 = Number(
+            String(machine.program[machine.IP])
+                .split("")
+                .slice(-3, -2)
+                .join(""),
         );
-        const mode2 = Number(
-            String(program[instruction]).split("").slice(-4, -3).join(""),
-        );
-
-        instruction = instructions[opcode](
-            program,
-            instruction,
-            mode1,
-            mode2,
-            halt,
+        machine.mode2 = Number(
+            String(machine.program[machine.IP])
+                .split("")
+                .slice(-4, -3)
+                .join(""),
         );
 
-        // switch (opcode) {
-        //     case 1:
-        //         instruction = add(program, instruction, mode1, mode2);
-        //         break;
-        //     case 2:
-        //         instruction = multiply(program, instruction, mode1, mode2);
-        //         break;
-        //     case 3:
-        //         instruction = store(program, instruction);
-        //         break;
-        //     case 4:
-        //         instruction = display(program, instruction, mode1);
-        //         break;
-        //     case 5:
-        //         instruction = jump_if_true(program, instruction, mode1, mode2);
-        //         break;
-        //     case 6:
-        //         instruction = jump_if_False(program, instruction, mode1, mode2);
-        //         break;
-        //     case 7:
-        //         instruction = less_than(program, instruction, mode1, mode2);
-        //         break;
-        //     case 8:
-        //         instruction = equal(program, instruction, mode1, mode2);
-        //         break;
-
-        //     case 99:
-        //         halt = haltComputer(halt);
-        //     default:
-        //         halt = true;
-        // }
+        if (!(machine.opcode in instructions)) {
+            machine.halt = true;
+            return;
+        }
+        machine = instructions[machine.opcode](machine);
     }
-    return program;
+    return machine.program;
 };
-
-//console.log(computer([1105, 1, 3, 4, 0]));
 
 const input = [
     3, 225, 1, 225, 6, 6, 1100, 1, 238, 225, 104, 0, 1101, 90, 64, 225, 1101,
@@ -170,7 +173,7 @@ const input = [
     223, 1108, 677, 226, 224, 102, 2, 223, 223, 1005, 224, 674, 1001, 223, 1,
     223, 4, 223, 99, 226,
 ];
-const output = computer(input);
+// const output = computer(input);
 // console.log(output);
 
 const inputEx = [
@@ -179,21 +182,5 @@ const inputEx = [
     1101, 1000, 1, 20, 4, 20, 1105, 1, 46, 98, 99,
 ];
 
-function haltComputer(halt) {
-    halt = true;
-    return halt;
-}
-
-function display(program, instruction, mode1) {
-    console.log(getValue(program, instruction + 1, mode1));
-    instruction += 2;
-    return instruction;
-}
-
-function store(program, instruction) {
-    program[program[instruction + 1]] = 5;
-    instruction += 2;
-    return instruction;
-}
-//const output = computer(inputEx);
-//console.log(output);
+const output = computer(inputEx);
+console.log(output);
