@@ -1,27 +1,57 @@
-function elementAt(program, instruction) {
+const elementAt = (program, instruction) => {
     return program[program[instruction]];
-}
+};
 
 const getValue = (program, instruction, mode) => {
     return mode === 1 ? program[instruction] : elementAt(program, instruction);
 };
 
-function multiply(program, instruction, mode1, mode2) {
+const multiply = (program, instruction, mode1, mode2) => {
     program[program[instruction + 3]] =
         getValue(program, instruction + 1, mode1) *
         getValue(program, instruction + 2, mode2);
     instruction += 4;
     return instruction;
-}
+};
 
-function add(program, instruction, mode1, mode2) {
+const add = (program, instruction, mode1, mode2) => {
     program[program[instruction + 3]] =
         getValue(program, instruction + 1, mode1) +
         getValue(program, instruction + 2, mode2);
     instruction += 4;
     return instruction;
-}
+};
 
+const jump_if_true = (program, instruction, mode1, mode2) => {
+    const value1 = getValue(program, instruction + 1, mode1);
+    const value2 = getValue(program, instruction + 2, mode2);
+
+    if (value1 !== 0) return value2;
+    return instruction + 3;
+};
+const jump_if_False = (program, instruction, mode1, mode2) => {
+    const value1 = getValue(program, instruction + 1, mode1);
+    const value2 = getValue(program, instruction + 2, mode2);
+
+    if (value1 === 0) return value2;
+    return instruction + 3;
+};
+
+const less_than = (program, instruction, mode1, mode2) => {
+    const value1 = getValue(program, instruction + 1, mode1);
+    const value2 = getValue(program, instruction + 2, mode2);
+
+    program[program[instruction + 3]] = value1 < value2 ? 1 : 0;
+    return instruction + 4;
+};
+
+const equal = (program, instruction, mode1, mode2) => {
+    const value1 = getValue(program, instruction + 1, mode1);
+    const value2 = getValue(program, instruction + 2, mode2);
+
+    program[program[instruction + 3]] = value1 === value2 ? 1 : 0;
+    return instruction + 4;
+};
 const computer = ([...program]) => {
     let instruction = 0;
     let halt = false;
@@ -45,12 +75,22 @@ const computer = ([...program]) => {
                 instruction = multiply(program, instruction, mode1, mode2);
                 break;
             case 3:
-                program[program[instruction + 1]] = 1;
-                instruction += 2;
+                instruction = store(program, instruction);
                 break;
             case 4:
-                console.log(program[program[instruction + 1]]);
-                instruction += 2;
+                instruction = display(program, instruction, mode1);
+                break;
+            case 5:
+                instruction = jump_if_true(program, instruction, mode1, mode2);
+                break;
+            case 6:
+                instruction = jump_if_False(program, instruction, mode1, mode2);
+                break;
+            case 7:
+                instruction = less_than(program, instruction, mode1, mode2);
+                break;
+            case 8:
+                instruction = equal(program, instruction, mode1, mode2);
                 break;
 
             case 99:
@@ -61,6 +101,8 @@ const computer = ([...program]) => {
     }
     return program;
 };
+
+//console.log(computer([1105, 1, 3, 4, 0]));
 
 const input = [
     3, 225, 1, 225, 6, 6, 1100, 1, 238, 225, 104, 0, 1101, 90, 64, 225, 1101,
@@ -108,5 +150,25 @@ const input = [
     223, 1108, 677, 226, 224, 102, 2, 223, 223, 1005, 224, 674, 1001, 223, 1,
     223, 4, 223, 99, 226,
 ];
-
 const output = computer(input);
+// console.log(output);
+
+const inputEx = [
+    3, 21, 1008, 21, 8, 20, 1005, 20, 22, 107, 8, 21, 20, 1006, 20, 31, 1106, 0,
+    36, 98, 0, 0, 1002, 21, 125, 20, 4, 20, 1105, 1, 46, 104, 999, 1105, 1, 46,
+    1101, 1000, 1, 20, 4, 20, 1105, 1, 46, 98, 99,
+];
+
+function display(program, instruction, mode1) {
+    console.log(getValue(program, instruction + 1, mode1));
+    instruction += 2;
+    return instruction;
+}
+
+function store(program, instruction) {
+    program[program[instruction + 1]] = 5;
+    instruction += 2;
+    return instruction;
+}
+//const output = computer(inputEx);
+//console.log(output);
