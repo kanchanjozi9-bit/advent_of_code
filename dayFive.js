@@ -56,6 +56,18 @@ const computer = ([...program]) => {
     let instruction = 0;
     let halt = false;
 
+    const instructions = {
+        1: add,
+        2: multiply,
+        3: store,
+        4: display,
+        5: jump_if_true,
+        6: jump_if_False,
+        7: less_than,
+        8: equal,
+        99: haltComputer,
+    };
+
     while (!halt) {
         const opcode = Number(
             String(program[instruction]).split("").slice(-2).join(""),
@@ -67,37 +79,45 @@ const computer = ([...program]) => {
             String(program[instruction]).split("").slice(-4, -3).join(""),
         );
 
-        switch (opcode) {
-            case 1:
-                instruction = add(program, instruction, mode1, mode2);
-                break;
-            case 2:
-                instruction = multiply(program, instruction, mode1, mode2);
-                break;
-            case 3:
-                instruction = store(program, instruction);
-                break;
-            case 4:
-                instruction = display(program, instruction, mode1);
-                break;
-            case 5:
-                instruction = jump_if_true(program, instruction, mode1, mode2);
-                break;
-            case 6:
-                instruction = jump_if_False(program, instruction, mode1, mode2);
-                break;
-            case 7:
-                instruction = less_than(program, instruction, mode1, mode2);
-                break;
-            case 8:
-                instruction = equal(program, instruction, mode1, mode2);
-                break;
+        instruction = instructions[opcode](
+            program,
+            instruction,
+            mode1,
+            mode2,
+            halt,
+        );
 
-            case 99:
-                halt = true;
-            default:
-                halt = true;
-        }
+        // switch (opcode) {
+        //     case 1:
+        //         instruction = add(program, instruction, mode1, mode2);
+        //         break;
+        //     case 2:
+        //         instruction = multiply(program, instruction, mode1, mode2);
+        //         break;
+        //     case 3:
+        //         instruction = store(program, instruction);
+        //         break;
+        //     case 4:
+        //         instruction = display(program, instruction, mode1);
+        //         break;
+        //     case 5:
+        //         instruction = jump_if_true(program, instruction, mode1, mode2);
+        //         break;
+        //     case 6:
+        //         instruction = jump_if_False(program, instruction, mode1, mode2);
+        //         break;
+        //     case 7:
+        //         instruction = less_than(program, instruction, mode1, mode2);
+        //         break;
+        //     case 8:
+        //         instruction = equal(program, instruction, mode1, mode2);
+        //         break;
+
+        //     case 99:
+        //         halt = haltComputer(halt);
+        //     default:
+        //         halt = true;
+        // }
     }
     return program;
 };
@@ -158,6 +178,11 @@ const inputEx = [
     36, 98, 0, 0, 1002, 21, 125, 20, 4, 20, 1105, 1, 46, 104, 999, 1105, 1, 46,
     1101, 1000, 1, 20, 4, 20, 1105, 1, 46, 98, 99,
 ];
+
+function haltComputer(halt) {
+    halt = true;
+    return halt;
+}
 
 function display(program, instruction, mode1) {
     console.log(getValue(program, instruction + 1, mode1));
