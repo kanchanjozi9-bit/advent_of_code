@@ -38,6 +38,15 @@ const computer = ([...program]) => {
     }
     return program;
 };
+for (let i = 0; i < 100; i++) {
+    for (let j = 0; j < 100; j++) {
+        input[1] = i;
+        input[2] = j;
+        const output = computer(input);
+        if (output[0] === 19690720) console.log(i, j);
+    }
+}
+console.dir(output, { maxArrayLength: null, depth: null });
 
 const input = [
     1, 0, 0, 3, 1, 1, 2, 3, 1, 3, 4, 3, 1, 5, 0, 3, 2, 13, 1, 19, 1, 19, 10, 23,
@@ -48,13 +57,3 @@ const input = [
     107, 1, 107, 9, 111, 2, 6, 111, 115, 1, 5, 115, 119, 1, 119, 2, 123, 1, 6,
     123, 0, 99, 2, 14, 0, 0,
 ];
-
-for (let i = 0; i < 100; i++) {
-    for (let j = 0; j < 100; j++) {
-        input[1] = i;
-        input[2] = j;
-        const output = computer(input);
-        if (output[0] === 19690720) console.log(i, j);
-    }
-}
-//console.dir(output, { maxArrayLength: null, depth: null });
