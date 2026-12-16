@@ -8,7 +8,9 @@ G)H
 D)I
 E)J
 J)K
-K)L`.split("\n");
+K)L
+K)YOU
+I)SAN`.split("\n");
 
 const mapData = `F1B)CNY
 SCH)CBH
@@ -1600,21 +1602,49 @@ BGG)5TX
 T5D)WKN
 LX1)8DG`.split("\n");
 
-const isPresent = (value, arr) => {
-    for (let i = 0; i < arr.length; i++) {
-        const [a, b] = arr[i].split(")");
-        if (value === b) return 1 + isPresent(a, arr);
+const getPath = (e, map) => {
+    if (e === "COM") return e;
+
+    for (let i = 0; i < map.length; i++) {
+        const [a, b] = map[i].split(")");
+        if (e === b) return e + "," + getPath(a, map);
     }
-    return 0;
+};
+
+const getsteps = (a, b) => {
+    for (let i = 0; i < a.length; i++) {
+        for (let j = 0; j < b.length; j++) {
+            if (a[i] === b[j]) return i + j;
+        }
+    }
 };
 
 const UniversalOrbitMap = (map) => {
-    let count = 0;
-    for (let i = 0; i < map.length; i++) {
-        const [, b] = map[i].split(")");
-        count += isPresent(b, map);
-    }
-    return count;
+    const pathYOU = getPath("YOU", map).split(",");
+    const pathSAN = getPath("SAN", map).split(",");
+
+    const steps = getsteps(pathYOU, pathSAN);
+
+    return steps - 2;
 };
 
 console.log(UniversalOrbitMap(mapData));
+
+// const isPresent = (value, arr) => {
+//     for (let i = 0; i < arr.length; i++) {
+//         const [a, b] = arr[i].split(")");
+//         if (value === b) return 1 + isPresent(a, arr);
+//     }
+//     return 0;
+// };
+
+// const UniversalOrbitMap = (map) => {
+//     let count = 0;
+//     for (let i = 0; i < map.length; i++) {
+//         const [, b] = map[i].split(")");
+//         count += isPresent(b, map);
+//     }
+//     return count;
+// };
+
+// console.log(UniversalOrbitMap(ex));
